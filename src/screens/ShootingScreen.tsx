@@ -10,6 +10,7 @@ import { QuickRecordModal } from '@/components/roll/QuickRecordModal';
 import { useRollStore } from '@/store/rollStore';
 import { useMasterDataStore } from '@/store/masterDataStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import { watchGeoPosition, type GeoPosition } from '@/lib/geolocation';
 import type { Frame } from '@/types';
 
 export function ShootingScreen() {
@@ -41,20 +42,26 @@ export function ShootingScreen() {
     const [showQuickRecord, setShowQuickRecord] = useState(false);
     const [quickRecordKey, setQuickRecordKey] = useState(0);
     const [dragDeltaY, setDragDeltaY] = useState(0);
-    const cachedPositionRef = useRef<GeolocationPosition | null>(null);
+    const cachedPositionRef = useRef<GeoPosition | null>(null);
     const dragStartYRef = useRef<number | null>(null);
     const isDragRef = useRef(false);
 
     useEffect(() => {
         if (!recordLocation) return;
-        const watchId = navigator.geolocation.watchPosition(
-            (pos) => {
-                cachedPositionRef.current = pos;
-            },
-            () => {},
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
-        );
-        return () => navigator.geolocation.clearWatch(watchId);
+        // watchGeoPosition은 네이티브에서 비동기라 정리 함수가 나중에 도착한다.
+        // effect 정리 시점에 이미 해제됐을 수 있으므로 cancelled 플래그로 방어한다.
+        let cancelled = false;
+        let stop: (() => void) | undefined;
+        watchGeoPosition((pos) => {
+            cachedPositionRef.current = pos;
+        }).then((cleanup) => {
+            if (cancelled) cleanup();
+            else stop = cleanup;
+        });
+        return () => {
+            cancelled = true;
+            stop?.();
+        };
     }, [recordLocation]);
 
     if (!activeRoll) {
@@ -75,9 +82,7 @@ export function ShootingScreen() {
     const currentLens = lenses.find((l) => l.id === activeRoll.currentLensId);
 
     const lastFrame =
-        activeRoll.frames.length > 0
-            ? activeRoll.frames[activeRoll.frames.length - 1]
-            : undefined;
+        activeRoll.frames.length > 0 ? activeRoll.frames[activeRoll.frames.length - 1] : undefined;
     const lastFrameLens = lenses.find((l) => l.id === lastFrame?.lensId);
     const lastFrameTimeStr = lastFrame?.timestamp
         ? (() => {

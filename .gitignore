@@ -2,3 +2,8 @@ node_modules
 .claude
 dist
 .vscode
+
+# Capacitor 네이티브 프로젝트 (capacitor.config.ts에서 재생성 가능)
+/ios
+/android
+.capgo
