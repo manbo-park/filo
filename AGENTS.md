@@ -4,10 +4,11 @@
 
 ## 프로젝트 개요
 
-**filo** 는 필름 카메라 촬영 기록을 관리하는 PWA(Progressive Web App)입니다. 서버 없이 전적으로 클라이언트에서 동작하며, 모든 데이터는 브라우저 로컬 스토리지(IndexedDB)에 저장됩니다. 모바일(특히 iOS Safari) 홈 화면에 설치해 사용하는 것을 주요 시나리오로 합니다.
+**filo** 는 필름 카메라 촬영 기록을 관리하는 클라이언트 전용 앱입니다. 서버 없이 전적으로 클라이언트에서 동작하며, 모든 데이터는 로컬 스토리지(IndexedDB)에 저장됩니다. 하나의 웹 코드베이스를 웹(PWA)과 **Capacitor 네이티브 앱(iOS/Android)** 두 형태로 배포합니다.
 
-- 배포 URL: https://fi-lo.vercel.app/
+- 배포 URL(웹): https://fi-lo.vercel.app/
 - 백엔드 없음 (클라이언트 전용, 오프라인 동작)
+- 네이티브 앱: Capacitor로 감싸고, 웹 번들은 Capgo 라이브 업데이트(OTA)로 스토어 심사 없이 갱신. 상세는 [`docs/native-app.md`](./docs/native-app.md) 참고.
 
 ## 기술 스택
 
@@ -22,6 +23,8 @@
 | ID 생성          | `nanoid`                                       |
 | 아이콘           | `lucide-react`                                 |
 | PWA              | `vite-plugin-pwa` (Workbox, autoUpdate)        |
+| Native Shell     | Capacitor 8 (`@capacitor/geolocation`, `@capacitor/app`) |
+| Live Update(OTA) | `@capgo/capacitor-updater`                     |
 
 ## 명령어 (npm scripts)
 

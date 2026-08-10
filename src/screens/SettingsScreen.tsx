@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { PageLayout } from '@/components/ui/PageLayout';
 import { Switch } from '@/components/ui/Switch';
 import { useSettingsStore } from '@/store/settingsStore';
+import { requestGeoPermission } from '@/lib/geolocation';
 
 export function SettingsScreen() {
     const navigate = useNavigate();
@@ -19,16 +20,14 @@ export function SettingsScreen() {
         setSortFramesNewestFirst,
     } = useSettingsStore();
 
-    function handleRecordLocationChange(value: boolean) {
+    async function handleRecordLocationChange(value: boolean) {
         if (!value) {
             setRecordLocation(false);
             return;
         }
-        setRecordLocation(true);
-        navigator.geolocation.getCurrentPosition(
-            () => {},
-            () => setRecordLocation(false),
-        );
+        // 네이티브는 OS 권한 다이얼로그, 웹은 브라우저 위치 프롬프트로 자동 분기된다.
+        const granted = await requestGeoPermission();
+        setRecordLocation(granted);
     }
 
     return (

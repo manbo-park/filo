@@ -10,9 +10,19 @@
         "lint": "eslint src",
         "lint:fix": "eslint src --fix",
         "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
-        "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\""
+        "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
+        "cap:sync": "npm run build && cap sync",
+        "cap:android": "npm run build && cap sync android && cap open android",
+        "cap:ios": "npm run build && cap sync ios && cap open ios"
     },
     "dependencies": {
+        "@capacitor/android": "^8.4.1",
+        "@capacitor/app": "^8.1.0",
+        "@capacitor/cli": "^8.4.1",
+        "@capacitor/core": "^8.4.1",
+        "@capacitor/geolocation": "^8.2.0",
+        "@capacitor/ios": "^8.4.1",
+        "@capgo/capacitor-updater": "^8.51.0",
         "idb-keyval": "^6.2.1",
         "lucide-react": "^1.8.0",
         "nanoid": "^5.0.7",
